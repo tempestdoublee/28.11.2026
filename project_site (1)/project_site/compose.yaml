@@ -1,0 +1,31 @@
+name: game
+services:
+  web:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM php:8.3-apache
+        RUN apt-get update && apt-get install -y libpq-dev
+        RUN docker-php-ext-install pdo_pgsql
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - ./site:/var/www/html
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: game_catalog
+      POSTGRES_USER: game_user
+      POSTGRES_PASSWORD: game_pass
+    volumes:
+      - games_data:/var/lib/postgresql/data
+      - ./sql/games.sql:/docker-entrypoint-initdb.d/01-games.sql:ro
+
+  adminer:
+    image: adminer:standalone
+    ports:
+      - "127.0.0.1:8082:8080"
+
+volumes:
+  games_data:
